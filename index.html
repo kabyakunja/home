@@ -18,7 +18,8 @@ video,canvas{max-width:100%;border-radius:12px}canvas{width:100%;margin-top:8px;
 </style></head><body><header><a href="index.html"><img src="assets/college-logo.png" alt="" onerror="this.remove()"></a><a href="index.html"><img src="assets/kabyakunja-logo.svg" alt="হোম"></a><div><h1>কাব্যকুঞ্জ ২০২৫-২০২৬</h1><p>স্নাতক প্রথম বর্ষ | বাংলা বিভাগ | কুড়িগ্রাম সরকারি কলেজ</p></div></header><main><div class="slider" id="sl"></div><section class="card"><h2>আমাদের বিভাগ</h2><p>বাংলা ভাষা ও সাহিত্যের পাঠ, চর্চা আর ভালোবাসা নিয়ে আমাদের বিভাগ। কুড়িগ্রাম সরকারি কলেজের স্নাতক প্রথম বর্ষের শিক্ষার্থীদের পড়াশোনা, খবর আর সৃজনশীল লেখার ঠিকানা এই কাব্যকুঞ্জ।</p></section><nav class="grid"><a class="card" href="notice.html">নোটিশ ও রুটিন</a><a class="card" href="sohopathi.html">সহপাঠী</a><a class="card" href="shikkhok.html">শিক্ষক</a><a class="card" href="study.html">স্টাডি কর্নার</a><a class="card" href="gallery.html">গ্যালারি</a><a class="card" href="sahitya.html">সাহিত্য পাতা</a><a class="card" href="about.html">আমাদের সম্পর্কে</a></nav><h2>সাম্প্রতিক নোটিশ</h2><div id="list"></div></main><footer>বাংলা বিভাগ, কুড়িগ্রাম সরকারি কলেজ, কুড়িগ্রাম</footer><script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const U=u=>/^\s*javascript:/i.test(u||'')?'#':E(u);
-const get=async n=>{try{return await(await fetch('data/'+n+'.json',{cache:'no-store'})).json()}catch(e){return[]}};
+const live=x=>x.kind!='birthday'||Date.now()-new Date(x.date)<864e5;
+const get=async n=>{try{return(await(await fetch('data/'+n+'.json',{cache:'no-store'})).json()).filter(live)}catch(e){return[]}};
 const lib=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});
 const CDN='https://cdn.jsdelivr.net/npm/';
 const fresh=d=>d&&Date.now()-new Date(d)<7*864e5?'<span class="new">নতুন</span>':'';
@@ -42,5 +43,26 @@ async function list(n,draw,grid){const d=await get(n),o=$('#list');if(grid)o.cla
  const show=q=>{o.innerHTML=d.filter(x=>JSON.stringify(x).toLowerCase().includes(q)).map(draw).join('')||'<p>কিছু পাওয়া যায়নি।</p>';rich()};
  $('#q').oninput=e=>show(e.target.value.trim().toLowerCase());show('');if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-get('slider').then(d=>{const s=$('#sl');s.innerHTML=d.map(x=>`<img src="${U(x.file)}" alt="${E(x.title)}">`).join('');if(d.length>1)setInterval(()=>{const n=Math.round(s.scrollLeft/s.clientWidth)+1;s.scrollTo({left:n%d.length*s.clientWidth,behavior:'smooth'})},4000)});
-get('notices').then(d=>{$('#list').innerHTML=d.slice(0,3).map(x=>`<a class="card" href="notice.html#${E(x.id)}">${E(x.title)}${fresh(x.date)}</a>`).join('')||'<p>এখনো কোনো নোটিশ নেই।</p>'})</script></body></html>
+Promise.all(['slider','gallery','notices'].map(get)).then(([a,g,n])=>{const bd=n.filter(x=>x.kind=='birthday'&&Date.now()-new Date(x.date)<864e5),d=[...bd,...g.filter(x=>x.slide),...a].filter(x=>x.file||x.kind),s=$('#sl');
+if(!d.length){s.innerHTML='<div class="card" style="flex:0 0 100%;margin:0;text-align:center"><h2>কাব্যকুঞ্জ</h2><p>শীঘ্রই এখানে ছবি আসছে।</p></div>';return}
+s.innerHTML=d.map((x,k)=>`<div data-k="${k}" style="flex:0 0 100%;scroll-snap-align:start;position:relative;aspect-ratio:16/9;background:#1a1016;cursor:pointer">${x.file?`<img src="${U(x.file)}" alt="" style="width:100%;height:100%;object-fit:contain">`:''}<div style="position:absolute;left:0;right:0;bottom:0;padding:8px 14px;color:#fff;background:#000a;font-weight:600">${E(x.title)}</div></div>`).join('');
+s.onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;const x=d[c.dataset.k];if(x.kind!='birthday'){if(x.file)viewPhoto(x.file);return}
+const m=document.createElement('dialog');m.className='card';m.style.cssText='margin:auto;width:min(92vw,460px);max-height:85vh;overflow:auto;background:var(--bg);color:var(--tx)';
+m.innerHTML=`<h2>${E(x.title)}</h2>${x.file?`<img class="fit" src="${U(x.file)}" alt="" style="object-fit:contain">`:''}<p style="white-space:pre-wrap">${E(x.text)}</p>${x.desc?`<p>${E(x.desc)}</p>`:''}<small>শুভেচ্ছান্তে: ${E(x.author)}</small><button class="btn">বন্ধ</button>`;
+document.body.append(m);m.querySelector('button').onclick=()=>m.close();m.querySelector('img')?.addEventListener('click',()=>m.close(),true);m.onclose=()=>m.remove();m.showModal()};
+let t=Date.now();s.addEventListener('pointerdown',()=>t=Date.now());if(d.length>1)setInterval(()=>{if(Date.now()-t<4000||document.querySelector('dialog[open]'))return;s.scrollTo({left:(Math.round(s.scrollLeft/s.clientWidth)+1)%d.length*s.clientWidth,behavior:'smooth'})},4000)});
+get('notices').then(d=>{$('#list').innerHTML=d.slice(0,3).map(x=>`<a class="card" href="notice.html#${E(x.id)}">${E(x.title)}${fresh(x.date)}</a>`).join('')||'<p>এখনো কোনো নোটিশ নেই।</p>'})</script><style>
+#lb{position:fixed;inset:0;z-index:99;background:#000;display:none;overflow:hidden;touch-action:none}#lb img{width:100%;height:100%;object-fit:contain}
+#lb button{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));background:#222;color:#fff;border:0;border-radius:99px;padding:8px 16px;font:inherit}
+.gal{grid-template-columns:1fr!important}.gal .fit{width:100%;aspect-ratio:16/10;object-fit:contain;background:#0002}
+</style><div id="lb"><img alt=""><button type="button">বন্ধ</button></div><script>
+(()=>{const L=document.getElementById('lb'),im=L.querySelector('img'),P=new Map();let s=1,x=0,y=0,tap=0;
+const draw=()=>{if(s<=1){s=1;x=y=0}im.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+const shut=()=>{L.style.display='none';P.clear()};
+window.viewPhoto=u=>{document.querySelector('dialog[open]')?.close();im.src=u;s=1;draw();L.style.display='block'};
+document.addEventListener('click',e=>{const t=e.target.closest('img.fit');if(t){e.stopPropagation();viewPhoto(t.src)}},true);
+L.querySelector('button').onclick=shut;addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
+L.onpointerdown=e=>{if(e.target.tagName=='BUTTON')return;L.setPointerCapture(e.pointerId);P.set(e.pointerId,e);if(P.size==1){if(Date.now()-tap<300){s=s>1?1:2.5;draw()}tap=Date.now()}};
+L.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;if(P.size==2){const q=[...P].find(a=>a[0]!=e.pointerId)[1],d=p=>Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);s=Math.min(6,Math.max(1,s*d(e)/(d(o)||1)))}else if(s>1){x+=e.clientX-o.clientX;y+=e.clientY-o.clientY}P.set(e.pointerId,e);draw()};
+L.onpointerup=L.onpointercancel=e=>P.delete(e.pointerId)})();
+</script></body></html>
