@@ -1,0 +1,45 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>স্টাডি কর্নার | কাব্যকুঞ্জ ২০২৫-২০২৬</title><link rel="manifest" href="manifest.json"><link rel="icon" href="assets/kabyakunja-logo.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Noto+Serif+Bengali:wght@600;700&display=swap"><style>
+:root{color-scheme:light;--bg:#e9e6f0;--tx:#1b1724;--mu:#5d586b;--ac:#8e1f3c;--card:rgba(255,255,255,.48);--ln:rgba(255,255,255,.85);--sh:0 10px 30px rgba(50,30,80,.14),inset 0 1px 0 #fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--tx:#eeeaf2;--mu:#9d98a8;--ac:#f0a35c;--card:#000;--ln:#262626;--sh:none}}
+*{box-sizing:border-box;margin:0}body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--tx);line-height:1.7;min-height:100vh}
+@media(prefers-color-scheme:light){body{background:radial-gradient(at 0 0,#f3c6bd,transparent 55%),radial-gradient(at 100% 30%,#bcd3f2,transparent 55%),radial-gradient(at 20% 100%,#c9e6d6,transparent 55%),var(--bg);background-attachment:fixed}}
+h1,h2,h3{font-family:'Noto Serif Bengali',serif;line-height:1.4}a{color:var(--ac)}
+header{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--ln);backdrop-filter:blur(20px) saturate(1.6)}
+header img{width:40px;height:40px;object-fit:contain}header h1{font-size:clamp(1.05rem,5vw,1.6rem)}header p{font-size:clamp(.68rem,2.7vw,.9rem);color:var(--mu)}
+main,footer{max-width:860px;margin:auto;padding:16px}footer{color:var(--mu);text-align:center;font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--sh);backdrop-filter:blur(18px) saturate(1.5);overflow-wrap:anywhere}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.grid .card{margin:0}a.card{display:block;color:var(--tx);text-decoration:none;font-weight:600}
+h2{font-size:1.3rem;margin:14px 0 6px}small{color:var(--mu);display:block}.new{color:var(--ac);font-weight:700;margin-left:8px}
+input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font:inherit}
+.btn{display:inline-block;margin:8px 8px 0 0;padding:6px 16px;border:1px solid var(--ac);border-radius:99px;background:none;color:var(--ac);font:inherit;text-decoration:none;cursor:pointer}
+.ph{width:88px;height:88px;border-radius:50%;object-fit:cover}.fit{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;cursor:pointer}
+.slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;scrollbar-width:none}.slider img{flex:0 0 100%;aspect-ratio:16/9;object-fit:cover;scroll-snap-align:start}
+video,canvas{max-width:100%;border-radius:12px}canvas{width:100%;margin-top:8px;background:#fff}
+</style></head><body><header><a href="index.html"><img src="assets/college-logo.png" alt="" onerror="this.remove()"></a><a href="index.html"><img src="assets/kabyakunja-logo.svg" alt="হোম"></a><div><h1>কাব্যকুঞ্জ ২০২৫-২০২৬</h1><p>স্নাতক প্রথম বর্ষ | বাংলা বিভাগ | কুড়িগ্রাম সরকারি কলেজ</p></div></header><main><h2>স্টাডি কর্নার</h2><input id="q" placeholder="খুঁজুন" aria-label="খুঁজুন"><div id="list"></div></main><footer>বাংলা বিভাগ, কুড়িগ্রাম সরকারি কলেজ, কুড়িগ্রাম</footer><script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const U=u=>/^\s*javascript:/i.test(u||'')?'#':E(u);
+const get=async n=>{try{return await(await fetch('data/'+n+'.json',{cache:'no-store'})).json()}catch(e){return[]}};
+const lib=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});
+const CDN='https://cdn.jsdelivr.net/npm/';
+const fresh=d=>d&&Date.now()-new Date(d)<7*864e5?'<span class="new">নতুন</span>':'';
+function media(x){const f=x.file;if(!f)return'';const u=U(f),p=f.split('?')[0].toLowerCase(),dl=`<a class="btn" href="${u}" download>ডাউনলোড</a>`;
+ if(/\.(jpe?g|png|webp|gif)$/.test(p))return`<img class="fit" src="${u}" onclick="open(this.src)" alt=""><br>`+dl;
+ if(/\.(mp4|webm|mov)$/.test(p))return`<video controls playsinline preload="metadata" src="${u}"></video>`+dl;
+ if(p.endsWith('.pdf'))return`<button class="btn" data-pdf="${u}">দেখুন</button>${dl}<div></div>`;
+ return dl}
+const card=(x,id)=>`<article class="card" id="${E(x.id)}"><h3>${E(x.title)}${fresh(x.date)}</h3><small>${E([x.type,x.author,x.reg,x.date&&new Date(x.date).toLocaleDateString('bn-BD')].filter(Boolean).join(', '))}</small>${x.text?`<div class="md" data-md="${E(x.text)}">${E(x.text)}</div>`:''}${x.desc?`<p>${E(x.desc)}</p>`:''}${media(x)}${id?`<button class="btn" data-share="${E(x.id)}">শেয়ার</button>`:''}</article>`;
+async function rich(){if(document.querySelector('[data-md]'))try{await lib(CDN+'marked@12.0.2/marked.min.js');await lib(CDN+'dompurify@3.2.6/dist/purify.min.js');document.querySelectorAll('[data-md]').forEach(d=>d.innerHTML=DOMPurify.sanitize(marked.parse(d.dataset.md)))}catch(e){}
+ if(document.querySelector('video'))try{const l=document.createElement('link');l.rel='stylesheet';l.href=CDN+'plyr@3.7.8/dist/plyr.css';document.head.append(l);await lib(CDN+'plyr@3.7.8/dist/plyr.min.js');document.querySelectorAll('video').forEach(v=>new Plyr(v))}catch(e){}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.share){const url=location.href.split('#')[0]+'#'+b.dataset.share;navigator.share?navigator.share({url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>b.textContent='লিংক কপি হয়েছে')}
+ if(b.dataset.pdf){const box=b.parentNode.querySelector('div:last-of-type'),url=b.dataset.pdf;b.disabled=true;box.textContent='লোড হচ্ছে…';
+  try{const h=await fetch(url,{method:'HEAD'});if(+h.headers.get('content-length')>10e6){box.textContent='ফাইলটি অনেক বড়, প্রিভিউ নেই। ডাউনলোড করে পড়ুন।';return}
+  const v=CDN+'pdfjs-dist@3.11.174/build/';await lib(v+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=v+'pdf.worker.min.js';
+  const d=await pdfjsLib.getDocument({url,isEvalSupported:false}).promise;box.textContent='';
+  for(let i=1;i<=d.numPages;i++){const p=await d.getPage(i),vp=p.getViewport({scale:1.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;box.append(c);await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+  catch(x){box.textContent='প্রিভিউ দেখানো গেল না। ডাউনলোড করে পড়ুন।';b.disabled=false}}});
+async function list(n,draw,grid){const d=await get(n),o=$('#list');if(grid)o.className='grid';
+ const show=q=>{o.innerHTML=d.filter(x=>JSON.stringify(x).toLowerCase().includes(q)).map(draw).join('')||'<p>কিছু পাওয়া যায়নি।</p>';rich()};
+ $('#q').oninput=e=>show(e.target.value.trim().toLowerCase());show('');if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+list('study',x=>card(x))</script></body></html>

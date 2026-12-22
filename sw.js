@@ -1,0 +1,2 @@
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET'||r.headers.has('range')||new URL(r.url).origin!=location.origin)return;
+e.respondWith(fetch(r).then(s=>{if(s.ok&&!r.url.includes('/uploads/')){const c=s.clone();caches.open('kk1').then(k=>k.put(r,c))}return s}).catch(()=>caches.match(r,{ignoreSearch:true})))});
