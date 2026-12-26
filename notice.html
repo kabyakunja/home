@@ -22,7 +22,7 @@ const live=x=>x.kind!='birthday'||Date.now()-new Date(x.date)<864e5;
 const get=async n=>{try{return(await(await fetch('data/'+n+'.json',{cache:'no-store'})).json()).filter(live).map(x=>x.kind=='routine'?{...x,type:'পিন করা রুটিন'}:x).sort((a,b)=>(b.kind=='routine')-(a.kind=='routine'))}catch(e){return[]}};
 const lib=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});
 const CDN='https://cdn.jsdelivr.net/npm/';
-const fresh=d=>d&&Date.now()-new Date(d)<7*864e5?'<span class="new">নতুন</span>':'';
+const fresh=d=>d&&Date.now()-new Date(d)<2*864e5?'<span class="new">নতুন</span>':'';
 function media(x){const f=x.file;if(!f)return'';const u=U(f),p=f.split('?')[0].toLowerCase(),dl=`<a class="btn" href="${u}" download>ডাউনলোড</a>`;
  if(/\.(jpe?g|png|webp|gif)$/.test(p))return`<img class="fit" src="${u}" onclick="open(this.src)" alt=""><br>`+dl;
  if(/\.(mp4|webm|mov)$/.test(p))return`<video controls playsinline preload="metadata" src="${u}"></video>`+dl;
