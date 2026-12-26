@@ -43,9 +43,9 @@ async function list(n,draw,grid){let d=await get(n);const o=$('#list'),q=$('#q')
  if(n=='study')d=d.map(x=>x.type=='রুটিন'?{...x,pin:1,type:'পিন করা রুটিন'}:x).sort((a,b)=>(b.pin||0)-(a.pin||0));
  const brief=x=>{const img=/\.(jpe?g|png|webp|gif)($|\?)/i.test(x.file||''),person=n=='shikkhok'||n=='about',t=String(x.text||x.desc||'').replace(/[#*_>`\[\]]/g,'');
   return`<article class="card">${img&&(person||n=='gallery')?`<img class="${person?'ph':'fit'}" src="${U(x.file)}" alt="">`:''}<h3>${E(x.title||x.name)}${fresh(x.date)}</h3><small>${E([x.type,x.role,x.author].filter(Boolean).join(', '))}</small>${t?`<p class="clip">${E(t)}</p>`:''}<button class="btn" data-open="${E(x.id)}">খুলুন</button></article>`};
- function view(){const id=decodeURIComponent(location.hash.slice(1)),one=n!='sohopathi'&&d.find(x=>x.id===id),s=q.value.trim().toLowerCase();q.hidden=!!one;
+ function view(){const id=decodeURIComponent(location.hash.slice(1)),one=!['sohopathi','shikkhok'].includes(n)&&d.find(x=>x.id===id),s=q.value.trim().toLowerCase();q.hidden=!!one;
   o.className=!one&&grid?'grid'+(n=='gallery'?' gal':''):'';
-  o.innerHTML=one?'<button class="btn" data-back>ফিরে যান</button>'+draw(one):d.filter(x=>JSON.stringify(x).toLowerCase().includes(s)).map(n=='sohopathi'?draw:brief).join('')||'<p>কিছু পাওয়া যায়নি।</p>';rich()}
+  o.innerHTML=one?'<button class="btn" data-back>ফিরে যান</button>'+draw(one):d.filter(x=>JSON.stringify(x).toLowerCase().includes(s)).map(['sohopathi','shikkhok'].includes(n)?draw:brief).join('')||'<p>কিছু পাওয়া যায়নি।</p>';rich()}
  o.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open){pushed=true;location.hash=b.dataset.open;scrollTo(0,0)}if('back'in b.dataset){if(pushed)history.back();else{history.replaceState(null,'',location.pathname);view()}}};
  q.oninput=view;onhashchange=view;view()}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
