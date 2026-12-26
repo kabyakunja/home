@@ -28,12 +28,14 @@ const ext=f=>f.split(/[?#]/)[0].split('.').pop().toLowerCase();
 const shown=f=>/^(pdf|jpe?g|png|webp|gif|mp4|webm|mov|mp3|m4a|aac|ogg|opus|wav)$/.test(ext(f));
 function info(f){let n=f.split(/[?#]/)[0].split('/').pop();try{n=decodeURIComponent(n)}catch(e){}return`<small>ফাইল: ${E(n.replace(/^\d{13}-/,''))}<br>ধরন: ${MT[ext(f)]||'অজানা'}</small>`}
 const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/^\s*\|?[\s:|-]+\|?\s*$/gm,' ').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[#*_>`|~]/g,' ').replace(/\s+/g,' ').trim();
-function media(x){const f=x.file;if(!f)return'';const u=U(f),e=ext(f),dl=`<a class="btn" href="${u}" download>ডাউনলোড</a>`;
- if(/^(jpe?g|png|webp|gif)$/.test(e))return`<img class="fit" src="${u}" alt=""><br>`+dl;
- if(/^(mp4|webm|mov)$/.test(e))return`<video controls playsinline preload="metadata" src="${u}"></video>`+dl;
- if(/^(mp3|m4a|aac|ogg|opus|wav)$/.test(e))return`<audio controls preload="metadata" src="${u}" style="width:100%"></audio>`+dl;
+function media(x){const f=x.file;if(!f)return'';const u=U(f),e=ext(f),a=/^(mp3|m4a|aac|ogg|opus|wav)$/.test(e),dl=`<a class="btn" href="${u}" download>ডাউনলোড</a>`;
  if(e=='pdf')return`<button class="btn" data-pdf="${u}">দেখুন</button>${dl}<div style="max-height:75vh;overflow:auto"></div>`;
- return info(f)+dl}
+ return`<button class="btn" data-see="${u}">${a?'শুনুন':shown(f)?'দেখুন':'অজানা'}</button>${dl}<div class="pv"></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-see]');if(!b)return;const f=b.dataset.see,u=U(f),t=ext(f),box=b.parentNode.querySelector(':scope>.pv');b.disabled=true;
+ if(!shown(f)){box.innerHTML=info(f);return}
+ if(/^(jpe?g|png|webp|gif)$/.test(t))box.innerHTML=`<img class="fit" src="${u}" alt="">`;
+ else if(/^(mp4|webm|mov)$/.test(t)){box.innerHTML=`<video controls autoplay playsinline src="${u}"></video>`;try{if(!window.Plyr){const l=document.createElement('link');l.rel='stylesheet';l.href=CDN+'plyr@3.7.8/dist/plyr.css';document.head.append(l);await lib(CDN+'plyr@3.7.8/dist/plyr.min.js')}new Plyr(box.firstChild)}catch(x){}}
+ else box.innerHTML=`<audio controls autoplay src="${u}" style="width:100%"></audio>`});
 const card=(x,id)=>`<article class="card" id="${E(x.id)}"><h3>${E(x.title)}${fresh(x.date)}</h3><small>${E([x.type,x.author,x.reg,x.date&&new Date(x.date).toLocaleDateString('bn-BD')].filter(Boolean).join(', '))}</small>${x.text?`<div class="md" data-md="${E(x.text)}">${E(x.text)}</div>`:''}${x.desc?`<p>${E(x.desc)}</p>`:''}${media(x)}${id?`<button class="btn" data-share="${E(x.id)}">শেয়ার</button>`:''}</article>`;
 async function rich(){if(document.querySelector('[data-md]'))try{await lib(CDN+'marked@12.0.2/marked.min.js');await lib(CDN+'dompurify@3.2.6/dist/purify.min.js');document.querySelectorAll('[data-md]').forEach(d=>d.innerHTML=DOMPurify.sanitize(marked.parse(d.dataset.md.replace(/<span([^>]*align[^>]*)>([\s\S]*?)<\/span>/gi,'<div$1>\n\n$2\n\n</div>').replace(/<\/?div\b[^>]*>/gi,'\n\n$&\n\n'))))}catch(e){}
  if(document.querySelector('video'))try{const l=document.createElement('link');l.rel='stylesheet';l.href=CDN+'plyr@3.7.8/dist/plyr.css';document.head.append(l);await lib(CDN+'plyr@3.7.8/dist/plyr.min.js');document.querySelectorAll('video').forEach(v=>new Plyr(v))}catch(e){}}
@@ -52,7 +54,7 @@ async function list(n,draw,grid){let d=await get(n);const o=$('#list'),q=$('#q')
   return`<article class="card">${img&&(person||n=='gallery')?`<img class="${person?'ph':'fit'}" src="${U(x.file)}" alt="">`:''}<h3>${E(x.title||x.name)}${fresh(x.date)}</h3><small>${E([x.type,x.role,x.author].filter(Boolean).join(', '))}</small>${t?`<p class="clip">${E(t)}</p>`:''}${x.file&&!shown(x.file)?info(x.file):''}<button class="btn" data-open="${E(x.id)}">খুলুন</button></article>`};
  function view(){const id=decodeURIComponent(location.hash.slice(1)),one=n!='sohopathi'&&d.find(x=>x.id===id),s=q.value.trim().toLowerCase();q.hidden=!!one;
   o.className=!one&&grid?'grid'+(n=='gallery'?' gal':''):'';
-  o.innerHTML=one?'<button class="btn" data-back>ফিরে যান</button>'+draw(one):d.filter(x=>JSON.stringify(x).toLowerCase().includes(s)).map(n=='sohopathi'?draw:brief).join('')||'<p>কিছু পাওয়া যায়নি।</p>';rich();if(one)o.querySelectorAll('[data-pdf]').forEach(b=>b.click())}
+  o.innerHTML=one?'<button class="btn" data-back>ফিরে যান</button>'+draw(one):d.filter(x=>JSON.stringify(x).toLowerCase().includes(s)).map(n=='sohopathi'?draw:brief).join('')||'<p>কিছু পাওয়া যায়নি।</p>';rich();o.querySelectorAll('[data-pdf]').forEach(async b=>{try{const h=await fetch(b.dataset.pdf,{method:'HEAD'});if(+h.headers.get('content-length')>10e6)b.textContent='বড় ফাইল'}catch(e){}})}
  o.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open){pushed=true;location.hash=b.dataset.open;scrollTo(0,0)}if('back'in b.dataset){if(pushed)history.back();else{history.replaceState(null,'',location.pathname);view()}}};
  q.oninput=view;onhashchange=view;view()}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
